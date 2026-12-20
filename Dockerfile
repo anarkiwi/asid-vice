@@ -1,11 +1,11 @@
 # asid-vice headless image.
 #
 # Multi-stage build. The "builder" stage compiles VICE with --enable-headlessui
-# (no GTK/SDL window) and `make install`s the resulting binaries plus the C64
+# (no GTK/SDL window) and installs x64sc plus the C64
 # ROMs into /opt/vice. The "runtime" stage is a slim Debian image with only
 # the runtime libraries x64sc actually needs, plus that /opt/vice tree.
 #
-# The container's CMD starts x64sc with the binary monitor listening on TCP
+# The container's entrypoint starts x64sc with the binary monitor listening on TCP
 # 6502 (bound to 0.0.0.0 so connections from outside the container work).
 # An external application can then connect and drive the emulator using the
 # `keymatrix` (input) and `screenscrape` (output) commands documented in
@@ -22,7 +22,7 @@
 #       -v "$PWD/Commando.d64:/work/disk.d64:ro" \
 #       asid-vice -autostart /work/disk.d64
 #
-# The PRG/D64 path is appended to the default CMD, so any extra args you pass
+# The PRG/D64 path is appended to the default arguments, so any extra args you pass
 # to `docker run` are passed straight to x64sc.
 
 # ---------------------------------------------------------------------------
@@ -63,6 +63,9 @@ COPY . /src
 
 # `--prefix=/opt/vice` so the runtime stage can copy a single self-contained
 # tree. Headless UI, no docs, no real-device (OpenCBM), no SDL/GTK.
+# VICE links linenoise-ng from src/lib without an x64sc dependency.
+# Build recursive targets shared by several x64sc prerequisites once to avoid
+# concurrent sub-makes writing the same archives.
 RUN ./autogen.sh \
     && ./configure \
         --disable-arch \
@@ -72,9 +75,14 @@ RUN ./autogen.sh \
         --disable-html-docs \
         --disable-realdevice \
         --disable-rs232 \
-    && make -j"$(nproc)" \
-    && make install \
-    && (strip /opt/vice/bin/x64sc || true)
+    && export MAKEFLAGS="-j$(nproc)" \
+    && make -C src/arch/shared \
+    && make -C src/core \
+    && make -C src/lib \
+    && make -C src/c64/cart \
+    && make -C src x64sc-program \
+    && install -Ds src/x64sc /opt/vice/bin/x64sc \
+    && make -C data install
 
 # ---------------------------------------------------------------------------
 # Stage 2: runtime
@@ -85,13 +93,10 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Just the shared libs x64sc actually links to (`ldd` of the headless binary).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        binutils \
         libasound2 \
         libcurl4 \
-        libglib2.0-0 \
         libpng16-16 \
         libpulse0 \
-        libusb-1.0-0 \
         zlib1g \
     && rm -rf /var/lib/apt/lists/*
 
@@ -113,8 +118,7 @@ EXPOSE 6502
 # Default invocation: headless x64sc with the binary monitor bound to
 # 0.0.0.0 so external clients can connect. Any additional `docker run`
 # arguments are appended (e.g. `-autostart /work/foo.d64`).
-ENTRYPOINT ["x64sc"]
-CMD [ \
+ENTRYPOINT ["x64sc", \
     "-default", \
     "-warp", \
     "-binarymonitor", \

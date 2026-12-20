@@ -7,7 +7,7 @@
 # the resulting image would not reflect the current source.
 
 # --- VCS metadata --------------------------------------------------------
-.git/
+**/.git
 .gitignore
 .gitattributes
 .github/
@@ -41,6 +41,7 @@ autom4te.cache/
 **/config.rpath
 **/mkinstalldirs
 **/ltmain.sh
+!src/lib/libresidfp/build-aux/ltmain.sh
 **/ylwrap
 **/test-driver
 src/config.h
@@ -118,6 +119,7 @@ doc/*.vr
 # exclude it.
 dist/
 .cache/
+.claude/
 .vscode/
 .idea/
 *.dockerignore.bak

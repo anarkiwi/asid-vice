@@ -74,6 +74,8 @@ SoundDeviceArg="1"
 ```
 
 
+See [Preparing a VICE upgrade](docs/upgrading-vice.md) to test an upstream revision.
+
 ## Custom features
 
 This fork carries a set of custom features whose logic now lives in the
@@ -88,7 +90,7 @@ small, independently-tested libraries:
 - **silent-checkpoint** — a per-checkpoint binmon flag for byte-granular polled
   coverage
 
-The command syntax, binary-monitor opcodes (`0x74`-`0x78`), response layouts,
+The command syntax, binary-monitor opcodes (`0x74`-`0x79`), response layouts,
 the `-soundarg` encoding and the binmon request/response framing are all
 documented in **revice's README**:
 [`src/revice/README.md`](src/revice/README.md)
@@ -128,15 +130,15 @@ docker run --rm -p 6502:6502 -v "$PWD/Commando.d64:/work/disk.d64:ro" \
     asid-vice -autostart /work/disk.d64
 ```
 
-The container's default command is roughly:
+Additional arguments follow these entrypoint defaults.
 
 ```
 x64sc -default -warp \
       -binarymonitor -binarymonitoraddress ip4://0.0.0.0:6502 \
-      -silent
+      -sounddev dummy -silent
 ```
 
-so a freshly-started container is already listening for binmon
+A freshly-started container is already listening for binmon
 clients. From there your app can `keymatrix tap` to feed input and
 `screenscrape` (`SCREEN_GET`) to read the display every frame —
 nothing in the data path requires a display, X server, or audio device.
