@@ -572,7 +572,7 @@ monitor_misc_rules: CMD_DISK rest_of_line end_cmd
                   | CMD_KEYMATRIX KMX_POKE opt_rest_of_line end_cmd
                     { mon_keymatrix_poke($3); if ($3) lib_free($3); }
                   | CMD_KEYMATRIX KMX_SHOW end_cmd
-                    { mon_keymatrix_show(); }
+                    { revice_keymatrix_show(); }
                   | CMD_KEYMATRIX KMX_NAMES end_cmd
                     { mon_keymatrix_names(); }
                   | CMD_SCREENSCRAPE opt_rest_of_line end_cmd
