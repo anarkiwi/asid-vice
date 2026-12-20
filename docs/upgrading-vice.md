@@ -44,3 +44,27 @@ development snapshot that still reports 3.10. Use the revision to identify it.
 The [wiring helper](../src/revice/integration/vice/README.md) checks all
 patches before applying them. Resolve failures in revice, update its CI pins
 and merge there before updating the submodule here.
+
+## ASID loopback check
+
+Use an isolated ALSA Midi Through port with no hardware subscribers.
+Check routing with `aconnect -l` and capture the virtual port with
+`aseqdump -p 14:0` in a separate terminal. Confirm the port numbers locally.
+The example assumes Midi Through is the first ASID destination. Adding
+1024 selects short messages. Override the image entrypoint for real-time
+playback because the headless automation defaults enable warp.
+
+```sh
+docker run --rm --device=/dev/snd/seq --entrypoint x64sc asid-vice:candidate \
+  -default -sounddev asid -soundarg 1024 \
+  -keybuf 'fori=1to15:poke54296,i:forj=1to40:next:next\n' \
+  -limitcycles 4100000
+```
+
+The cycle limit ends the test. Between ASID start and stop, expect register
+0x18 to step through 0x01 to 0x0f, including the final update after BASIC
+stops writing. Repeat with sound argument 0 for standard masked messages.
+
+Save the aseqdump output and run
+`awk -f src/revice/integration/vice/check-asid.awk capture.txt`
+to verify the framing, register masks and sequence.
