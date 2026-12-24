@@ -1,12 +1,12 @@
 ---
 name: release
 # Publish the X11 (GTK3) image to Docker Hub on every `v*` tag
-# (e.g. v3.10.0.0). Requires repository secrets DOCKER_USERNAME and
+# (e.g. v3.11.0.0). Requires repository secrets DOCKER_USERNAME and
 # DOCKER_TOKEN.
 on:
   push:
     tags:
-      # Version tags like v3.10.0.0 — the leading digit avoids matching the
+      # Version tags like v3.11.0.0 — the leading digit avoids matching the
       # old `vice-*` tags.
       - 'v[0-9]*'
 
@@ -20,7 +20,7 @@ jobs:
 
       - name: Derive image version
         id: ver
-        # Strip the leading "v" so v3.10.0.0 -> 3.10.0.0.
+        # Strip the leading "v" so v3.11.0.0 -> 3.11.0.0.
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v4

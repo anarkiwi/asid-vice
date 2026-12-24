@@ -46,6 +46,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         dos2unix \
         file \
         flex \
+        git \
         libasound2-dev \
         libcurl4-openssl-dev \
         libevdev-dev \
@@ -59,7 +60,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
-COPY . /src
+COPY upstream/vice/ upstream/vice/
+COPY tools/ tools/
+COPY src/revice/ src/revice/
+RUN tools/prepare-vice.sh
+WORKDIR /src/.cache/vice
 
 # `--prefix=/opt/vice` so the runtime stage can copy a single self-contained
 # tree. Headless UI, no docs, no real-device (OpenCBM), no SDL/GTK.

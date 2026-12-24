@@ -8,6 +8,7 @@ sudo apt-get -qy install \
   dos2unix \
   file \
   flex \
+  git \
   libasound2-dev \
   libcurl4-openssl-dev \
   libevdev-dev \
@@ -19,6 +20,8 @@ sudo apt-get -qy install \
   texinfo \
   texmaker \
   xa65
+tools/prepare-vice.sh
+cd .cache/vice
 ./autogen.sh
 ./configure --with-alsa --disable-html-docs
-make -j
+make -j"$(nproc)"
