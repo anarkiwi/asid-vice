@@ -1,6 +1,9 @@
 ---
 name: test build
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
 jobs:
   test-build-latest:
     runs-on: ubuntu-latest
@@ -8,8 +11,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - name: test build
-        run: ./build.sh
+      - name: Build all targets on Ubuntu 26.04
+        run: docker build -f Dockerfile.2604 .
 
   docker-build:
     runs-on: ubuntu-latest

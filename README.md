@@ -35,6 +35,9 @@ git submodule update --init --recursive
 docker build -f Dockerfile.x11 -t asid-vice:x11 .
 ```
 
+Use `docker build -f Dockerfile.2604 .` to compile all default targets on Ubuntu 26.04.
+For a native build, install the dependencies listed in `Dockerfile.2604` and run `./build.sh`.
+
 ### Running X11 inside a container
 
 The GTK3 UI needs an X server. The entrypoint auto-starts `Xvfb` when no
