@@ -1,3 +1,7 @@
 [submodule "src/revice"]
 	path = src/revice
 	url = https://github.com/anarkiwi/revice
+[submodule "upstream"]
+	path = upstream
+	url = https://github.com/VICE-Team/svn-mirror.git
+	shallow = true

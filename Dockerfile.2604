@@ -1,5 +1,31 @@
-FROM ubuntu:26.04
+FROM ubuntu:26.04 AS dependencies
+
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        autoconf \
+        automake \
+        build-essential \
+        byacc \
+        dos2unix \
+        file \
+        flex \
+        git \
+        libasound2-dev \
+        libcurl4-openssl-dev \
+        libevdev-dev \
+        libglew-dev \
+        libglib2.0-dev \
+        libgtk-3-dev \
+        libpng-dev \
+        libpulse-dev \
+        pkg-config \
+        texinfo \
+        xa65 \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM dependencies AS build
 WORKDIR /src
-COPY . /src
-RUN apt-get -yq update && apt-get -yq install sudo
+COPY upstream/vice/ upstream/vice/
+COPY tools/ tools/
+COPY src/revice/ src/revice/
+COPY build.sh .
 RUN ./build.sh

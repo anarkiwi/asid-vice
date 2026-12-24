@@ -1,6 +1,9 @@
 ---
 name: test build
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
 jobs:
   test-build-latest:
     runs-on: ubuntu-latest
@@ -8,30 +11,19 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - name: test build
-        run: ./build.sh
+      - name: Build all targets on Ubuntu 26.04
+        run: docker build -f Dockerfile.2604 .
 
   docker-build:
-    strategy:
-      matrix:
-        source: [vendored, upstream]
-    # Build the headless binmon image so the Dockerfile itself is exercised
-    # (build.sh above runs on the runner, which ships utilities the slim base
-    # image does not, so it does not catch missing Dockerfile build deps).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - name: Prepare upstream VICE r45923
-        id: prepare
-        if: matrix.source == 'upstream'
+      - name: Build VICE and check the release version
         run: |
-          revision=d42af9f885458934499c3c81957e5265e7d4d7bb
-          git fetch --no-tags --depth=1 https://github.com/VICE-Team/svn-mirror.git "$revision"
-          tools/prepare-vice.sh "$revision"
-      - name: docker build
-        run: docker build -t asid-vice:latest "${{ steps.prepare.outputs.context || '.' }}"
+          docker build -t asid-vice:latest .
+          docker run --rm --entrypoint x64sc asid-vice:latest --version | grep -Fx "x64sc (VICE 3.11)"
       - name: Exercise the C64 monitor extensions
         run: |
           output=$(printf '%s\n' 'resourceget "BinaryMonitorServer"' \
@@ -42,12 +34,10 @@ jobs:
           grep -F "keymatrix: pressed 1 key" <<< "$output"
           grep -F "keymatrix: released all keys" <<< "$output"
           grep -F "rows=25 cols=40" <<< "$output"
-          if [[ "${{ matrix.source }}" == upstream ]]; then
-            output=$(printf '%s\n' "km 1 2 on" km "km clear" quit |
-              timeout 30 docker run --rm -i asid-vice:latest \
-                -monlogname /dev/stdout -monlog -moncommands /dev/stdin)
-            grep -E "row +1: +[.] [.] #" <<< "$output"
-          fi
+          output=$(printf '%s\n' "km 1 2 on" km "km clear" quit |
+            timeout 30 docker run --rm -i asid-vice:latest \
+              -monlogname /dev/stdout -monlog -moncommands /dev/stdin)
+          grep -E "row +1: +[.] [.] #" <<< "$output"
 
   docker-build-x11:
     # Build the X11 (GTK3, full-feature) image that release.yml publishes, so

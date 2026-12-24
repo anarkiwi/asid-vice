@@ -1,5 +1,5 @@
 # asid-vice
-VICE with ASID support
+VICE 3.11 with ASID support
 ======================
 
 This is a fork of VICE, with [ASID](http://paulus.kapsi.fi/asid_protocol.txt) support (remote SID register control over MIDI),
@@ -15,7 +15,7 @@ practical set of options enabled — reSID + HardSID + ParSID, ASID-over-MIDI an
 the emulated MIDI cartridge, The Final Ethernet, FLAC / Ogg-Vorbis / MP3
 (mpg123 decode, LAME encode), PNG + GIF screenshots, libcurl, and `ffmpeg`
 video capture. It is a multi-stage build, so the runtime image carries only the
-binaries, ROMs and shared libraries. Each `v*` release tag (e.g. `v3.10.0.0`)
+binaries, ROMs and shared libraries. Each `v*` release tag (e.g. `v3.11.0.0`)
 publishes it via
 [`.github/workflows/release.yml`](.github/workflows/release.yml), which needs
 the repo secrets `DOCKER_USERNAME` and `DOCKER_TOKEN`.
@@ -26,9 +26,17 @@ docker pull anarkiwi/asid-vice:latest
 ```
 
 ### Build locally
-```
+
+Clone with submodules or initialize them before building. The upstream VICE
+and revice revisions are pinned in Git.
+
+```sh
+git submodule update --init --recursive
 docker build -f Dockerfile.x11 -t asid-vice:x11 .
 ```
+
+Use `docker build -f Dockerfile.2604 .` to compile all default targets on Ubuntu 26.04.
+For a native build, install the dependencies listed in `Dockerfile.2604` and run `./build.sh`.
 
 ### Running X11 inside a container
 
@@ -105,9 +113,17 @@ x64sc -default -warp -silent \
 
 Connect a binmon client to TCP `6502`, send the `EXIT` opcode (`0xaa`) once to
 resume the CPU, then drive the emulator with the opcodes documented in revice's
-README. For a headless (no GUI) build, configure with
-`./configure --with-alsa --enable-headlessui`; the provided `Dockerfile`
-packages exactly that (see below).
+README. To build headless from source after initializing submodules, run
+
+```sh
+tools/prepare-vice.sh
+cd .cache/vice
+./autogen.sh
+./configure --with-alsa --enable-headlessui
+make -j"$(nproc)"
+```
+
+Move or remove the prepared directory before rebuilding from updated submodules.
 
 ### Running headlessly with Docker
 
